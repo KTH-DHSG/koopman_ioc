@@ -1,31 +1,36 @@
-# Inverse-Optimal-Control
+# Koopman Inverse Optimal Control
 
-Dependencies:
-Casadi for Matlab & Python (download from here: https://web.casadi.org/get/).
+This repository contains the code for learning system dynamics and cost functions from demonstrated trajectories. The current implementation is in [bilinear_pmp_example](koopman_ioc/bilinear_pmp_example). It learns a bilinear Koopman model and uses Pontryagin's minimum principle (PMP) to estimate the cost weights.
 
-## Summary
+## Examples
 
-### inverse_lqr
-This folder contains the Python code for the code of **iLQR**, i.e, the algorithm to learn the cost function Q of a LQR problem (linear system dynamics) for two different tests (an holonomic mobile robot and a pendulum). See pages 1-2 of Notes IOC.pdf in the documentation. It also contains a discontinued example using unicycle dynamics which did not work since the dynamics are nonlinear due to time-varying B.
+* [example2.py](koopman_ioc/bilinear_pmp_example/example2.py) is the numerical example for a nonlinear system with two states.
+* [hmp_example.py](koopman_ioc/bilinear_pmp_example/hmp_example/hmp_example.py) applies the method to human motion prediction with unicycle dynamics and obstacle avoidance.
+* [SML_experiment](koopman_ioc/bilinear_pmp_example/hmp_example/SML_experiment) contains the TurtleBot3 recordings and experiments. Run `SML_experiment.py` for inverse optimal control or `compare_predictors.py` to compare bilinear EDMDc, linear EDMDc and the unicycle model using the recorded inputs.
 
-* The subfolder *inverse_lqr_withR* contains the algorithm to also learn the cost function R together with Q for the same two tests. See page 3 of Notes IOC.pdf in the documentation. 
+See [Notes IOC.pdf](documentation/Notes%20IOC.pdf) for the bilinear PMP derivation (pp. 20–29) and the human motion prediction example (pp. 33–38).
 
-### koopman_ioc
-This folder contains the Python code for different versions of **Koopman** algorithms to learn the system dynamics and then apply IOC on those to learn the cost functions. The subfolders are:
+## Running the examples
 
-* ***bilinear_pmp_example***: contains the code for the bilinear Koopman in z(x) and z(x)*u with the adjusted bilinear PMP instead of iLQR. See pages 20-29 of Notes IOC.pdf in the documentation. **This is the current algorithm in use and the most updated code**. 
+From the repository root, install the Python dependencies and run the numerical example.
 
-    * The subfolder *hmp_example* includes the use of unicycle dynamics and obstacle avoidance for human motion prediction, see pages 33-38 of Notes IOC.pdf in the documentation. 
+```bash
+python -m pip install casadi numpy scipy sympy matplotlib pandas scikit-learn tqdm
+python koopman_ioc/bilinear_pmp_example/example2.py
+```
 
-    * The subfolder *aug_hmp_example* includes the use augmented Koopman of unicycle dynamics and obstacle avoidance for human motion prediction. This code is **DEPRECATED**.
+For the TurtleBot3 prediction figures, only NumPy and Matplotlib are needed. Open `compare_predictors.py` in VS Code and press **Run Python File**, or run
 
-* *forward_comparison*: contains the code to test the koopman with input-constrained LQR, but only the forward comparison (thus no IOC). *forward_comparison.py* is the basic case, see pages 8-10 of Notes IOC.pdf in the documentation. *forward_comparison_ref.py* is the case using error dynamics LQR, see page 11 of Notes IOC.pdf in the documentation. *forward_comparison_mix.py* is the case mixing constraints, see pages 12-19 of Notes IOC.pdf in the documentation.
+```bash
+python koopman_ioc/bilinear_pmp_example/hmp_example/SML_experiment/compare_predictors.py
+```
 
-* *koopman_lqr_example*: contains the code for the original corrected example of Koopman with state z(x) and control v(x,u) and assuming naive linear lifted dynamics. See pages 4-7 of Notes IOC.pdf in the documentation.
+The figures (PDF and PNG) and error metrics (CSV) are saved in `prediction_results/` next to the script.
 
-* *seg_bilinear_pmp_example*: contains the code for a bilinear Koopman in z(x) and z(x)*u, but instead of using iLQR we use the nIOC code. See pages 30-32 of Notes IOC.pdf in the documentation.
+## Earlier examples
 
-* *UNCONTROLLABLE_example_32*: contains the code for the original example with one uncontrollable mode, thus the controllability assumption is not fulfilled and IOC is not possible.
+[inverse_lqr](inverse_lqr) and [nonlinear_ioc](nonlinear_ioc) contain the linear and nonlinear IOC examples. Earlier Koopman formulations and forward control comparisons are in [koopman_ioc](koopman_ioc). The MATLAB examples use [CasADi](https://web.casadi.org/get/).
 
-### nonlinear_ioc
-This folder contains both the MATLAB and Python version of the code for **nIOC**, i.e., the algorithm to learn the unknown weights for a series of known features of a cost function with nonlinear system dynamics. See reference [3] from latex.
+## License
+
+The code is available under the [MIT License](LICENSE).
